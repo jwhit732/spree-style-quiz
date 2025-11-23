@@ -220,16 +220,72 @@ export default function ResultsStep({ result, onRestart }: ResultsStepProps) {
         >
           <div className="text-center mb-6">
             <h2 className="text-2xl md:text-3xl font-bold text-primary-900 mb-3">
-              Get Your Custom Style Recommendations
+              Now, get your in-depth description of what that means
             </h2>
             <p className="text-primary-700 text-base md:text-lg">
-              Unlock your personalised style playbook with outfit ideas, shopping tips, and color guidance.
+              Enter your email to unlock your full style description with style tips and advice for your unique style.
             </p>
           </div>
 
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-primary-900 mb-2">
+                <Mail className="inline w-4 h-4 mr-2" />
+                Email
+              </label>
+              <input
+                {...register('email', {
+                  required: 'Email is required',
+                  pattern: {
+                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                    message: 'Invalid email address'
+                  }
+                })}
+                type="email"
+                className="w-full px-4 py-3 rounded-lg border-2 border-primary-300 focus:ring-2 focus:ring-accent-500 focus:border-accent-500 text-base transition-all"
+                placeholder="your.email@example.com"
+              />
+              {errors.email && (
+                <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="flex items-start space-x-3">
+              <input
+                {...register('consent', {
+                  required: 'Please accept to continue'
+                })}
+                type="checkbox"
+                id="consent"
+                className="mt-1 w-5 h-5 rounded border-primary-300 text-accent-600 focus:ring-accent-500 cursor-pointer"
+              />
+              <label htmlFor="consent" className="text-sm text-primary-700 leading-relaxed cursor-pointer">
+                Yes! Show me my style profile and send me more tips.
+              </label>
+            </div>
+            {errors.consent && (
+              <p className="text-red-600 text-sm mt-1">{errors.consent.message}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full btn-primary text-lg py-4 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+            >
+              {isSubmitting ? (
+                <div className="flex items-center justify-center space-x-2">
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Sending...</span>
+                </div>
+              ) : (
+                'Show Me My Signature Style Description'
+              )}
+            </button>
+          </form>
+
           {/* Locked Content Preview */}
           <motion.div
-            className="relative bg-gradient-to-br from-primary-50 to-accent-50 rounded-xl p-6 mb-6 overflow-hidden"
+            className="relative bg-gradient-to-br from-primary-50 to-accent-50 rounded-xl p-6 mt-6 overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
@@ -279,62 +335,6 @@ export default function ResultsStep({ result, onRestart }: ResultsStepProps) {
               </div>
             </div>
           </motion.div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-primary-900 mb-2">
-                <Mail className="inline w-4 h-4 mr-2" />
-                Email
-              </label>
-              <input
-                {...register('email', {
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                    message: 'Invalid email address'
-                  }
-                })}
-                type="email"
-                className="w-full px-4 py-3 rounded-lg border-2 border-primary-300 focus:ring-2 focus:ring-accent-500 focus:border-accent-500 text-base transition-all"
-                placeholder="your.email@example.com"
-              />
-              {errors.email && (
-                <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="flex items-start space-x-3">
-              <input
-                {...register('consent', {
-                  required: 'Please accept to continue'
-                })}
-                type="checkbox"
-                id="consent"
-                className="mt-1 w-5 h-5 rounded border-primary-300 text-accent-600 focus:ring-accent-500 cursor-pointer"
-              />
-              <label htmlFor="consent" className="text-sm text-primary-700 leading-relaxed cursor-pointer">
-                Yes! Send me my style profile and occasional style tips
-              </label>
-            </div>
-            {errors.consent && (
-              <p className="text-red-600 text-sm mt-1">{errors.consent.message}</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full btn-primary text-lg py-4 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-            >
-              {isSubmitting ? (
-                <div className="flex items-center justify-center space-x-2">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  <span>Sending...</span>
-                </div>
-              ) : (
-                'Get My Custom Style Recommendations'
-              )}
-            </button>
-          </form>
         </motion.div>
 
         {/* Benefits List - What You'll Discover */}
@@ -344,30 +344,12 @@ export default function ResultsStep({ result, onRestart }: ResultsStepProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.5 }}
         >
-          <h3 className="text-xl md:text-2xl font-bold text-primary-900 text-center mb-6">
-            Here's what you'll discover:
-          </h3>
-          <div className="grid md:grid-cols-2 gap-4">
-            {[
-              'Complete style personality breakdown',
-              'Your personalized color palette',
-              'Outfit combination ideas',
-              'Shopping recommendations',
-              'Style do\'s and don\'ts',
-              'Tips to embrace your authentic style',
-            ].map((benefit, index) => (
-              <motion.div
-                key={index}
-                className="flex items-start space-x-3 bg-white rounded-lg p-4 shadow-sm"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.9 + index * 0.1 }}
-              >
-                <div className="w-2 h-2 bg-accent-500 rounded-full mt-2 flex-shrink-0"></div>
-                <span className="text-primary-700 font-medium">{benefit}</span>
-              </motion.div>
-            ))}
-          </div>
+          <p className="text-primary-700 text-base md:text-lg text-center">
+            Knowing your signature style is the first step to your dream wardrobe.
+          </p>
+          <p className="text-primary-700 text-base md:text-lg text-center">
+            …this is the foundation of how you like to look and be seen.
+          </p>
         </motion.div>
       </div>
     </motion.div>
