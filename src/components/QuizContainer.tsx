@@ -103,6 +103,29 @@ export default function QuizContainer() {
     setShowIntro(false)
   }
 
+  // Dev shortcut: Click Creative image to skip to results with mock data
+  const skipToResults = () => {
+    // Create mock answers that result in Creative + Natural + Bold
+    const mockAnswers: Record<string, string | string[]> = {
+      'jewelry': 'f', // Creative
+      'colors': 'e', // Creative
+      'shopping': 'a', // Creative
+      'weekend': 'd', // Natural
+      'comfort': 'd', // Natural
+      'compliment': 'c', // Bold
+      'closet': 'd', // Creative
+      'shoes': 'f', // Creative
+      'vibes': 'e', // Creative
+    }
+
+    setShowIntro(false)
+    setQuizState({
+      currentStep: questions.length - 1,
+      answers: mockAnswers,
+      isComplete: true
+    })
+  }
+
   // Calculate results when quiz is complete
   const quizResult = quizState.isComplete 
     ? calculateQuizResult(quizState.answers)
@@ -146,15 +169,16 @@ export default function QuizContainer() {
               {[...archetypeImages, ...archetypeImages].map((archetype, index) => (
                 <motion.div
                   key={`${archetype.id}-${Math.floor(index / archetypeImages.length)}`}
-                  className="flex-shrink-0 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 relative group"
+                  className={`flex-shrink-0 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 relative group ${archetype.text === 'Creative' ? 'cursor-pointer' : ''}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: (index % archetypeImages.length) * 0.1, duration: 0.6 }}
                   whileHover={{ scale: 1.05, zIndex: 20 }}
+                  onClick={archetype.text === 'Creative' ? skipToResults : undefined}
                 >
                   <img
                     src={archetype.imageUrl}
-                    alt={archetype.imageAlt || archetype.text} 
+                    alt={archetype.imageAlt || archetype.text}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
