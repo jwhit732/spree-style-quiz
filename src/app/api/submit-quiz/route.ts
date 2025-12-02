@@ -59,9 +59,10 @@ export async function POST(request: NextRequest) {
         email: submission.email,
         firstName: submission.name,
         // Custom fields for quiz results - only include if field IDs are configured
+        // ActiveCampaign API requires field IDs to be integers
         fieldValues: process.env.AC_FIELD_ARCHETYPE_COMBO ? [
           {
-            field: process.env.AC_FIELD_ARCHETYPE_COMBO, // Field ID 50 - stores the style slug
+            field: parseInt(process.env.AC_FIELD_ARCHETYPE_COMBO, 10), // Field ID 50 - stores the style slug
             value: styleSlug
           }
         ] : []
@@ -131,16 +132,19 @@ export async function POST(request: NextRequest) {
 
     // Add contact to list if contact was created successfully
     if (activeCampaignSuccess && contactId) {
-      const listId = process.env.AC_LIST_ID || '12' // Default to list 12 if not configured
+      // Parse list ID and contact ID as integers (ActiveCampaign API requires numbers, not strings)
+      const listId = process.env.AC_LIST_ID ? parseInt(process.env.AC_LIST_ID, 10) : 12
+      const contactIdInt = parseInt(contactId, 10)
+
       console.log(`📋 Adding contact to ActiveCampaign list ID ${listId}...`)
-      console.log(`   - Contact ID: ${contactId}`)
+      console.log(`   - Contact ID: ${contactIdInt}`)
       console.log(`   - Email: ${submission.email}`)
 
       try {
         const listPayload = {
           contactList: {
             list: listId,
-            contact: contactId,
+            contact: contactIdInt,
             status: 1 // 1 = active, 2 = unsubscribed
           }
         }
@@ -180,6 +184,7 @@ export async function POST(request: NextRequest) {
 
     // Add tags if contact was created successfully
     if (activeCampaignSuccess && contactId && tags.length > 0) {
+      const contactIdInt = parseInt(contactId, 10)
       console.log('🏷️ Adding tags to contact:', tags)
 
       for (const tagName of tags) {
@@ -202,7 +207,7 @@ export async function POST(request: NextRequest) {
           let tagId
           if (tagResponse.ok) {
             const tagData = await tagResponse.json()
-            tagId = tagData.tag?.id
+            tagId = tagData.tag?.id ? parseInt(tagData.tag.id, 10) : undefined
           } else {
             // Tag might already exist, try to find it
             const existingTagResponse = await fetch(`${process.env.AC_BASE_URL}/api/3/tags?search=${encodeURIComponent(tagName)}`, {
@@ -213,7 +218,8 @@ export async function POST(request: NextRequest) {
 
             if (existingTagResponse.ok) {
               const existingTagData = await existingTagResponse.json()
-              tagId = existingTagData.tags?.[0]?.id
+              const foundTagId = existingTagData.tags?.[0]?.id
+              tagId = foundTagId ? parseInt(foundTagId, 10) : undefined
             }
           }
 
@@ -227,7 +233,7 @@ export async function POST(request: NextRequest) {
               },
               body: JSON.stringify({
                 contactTag: {
-                  contact: contactId,
+                  contact: contactIdInt,
                   tag: tagId
                 }
               })
