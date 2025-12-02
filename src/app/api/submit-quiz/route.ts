@@ -9,7 +9,8 @@ export async function POST(request: NextRequest) {
     console.log('📝 Submission data:', submission)
     
     // Validate the submission
-    if (!submission.name || !submission.email || !submission.result) {
+    // Note: name is optional (may be empty string) since we no longer collect it upfront
+    if (!submission.email || !submission.result) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -57,7 +58,8 @@ export async function POST(request: NextRequest) {
     const activeCampaignData = {
       contact: {
         email: submission.email,
-        firstName: submission.name,
+        // Only include firstName if we have a name (it's optional in ActiveCampaign)
+        ...(submission.name && { firstName: submission.name }),
         // Custom fields for quiz results - only include if field IDs are configured
         // ActiveCampaign API requires field IDs to be integers
         fieldValues: process.env.AC_FIELD_ARCHETYPE_COMBO ? [
