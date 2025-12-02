@@ -58,7 +58,20 @@ export default function ResultsStep({ result, onRestart }: ResultsStepProps) {
         console.error('Failed to submit to ActiveCampaign:', await response.text())
         // Continue anyway to show results
       } else {
+        const responseData = await response.json()
         console.log('Successfully submitted to ActiveCampaign')
+        console.log('Response:', responseData)
+
+        // Log specific status details
+        if (responseData.activeCampaignStatus === 'success') {
+          console.log('✅ Contact created in ActiveCampaign')
+          console.log('   Contact ID:', responseData.contactId)
+        }
+        if (responseData.listSubscriptionStatus === 'success') {
+          console.log('✅ Contact added to ActiveCampaign list')
+        } else {
+          console.warn('⚠️ Contact was NOT added to ActiveCampaign list - check server logs for details')
+        }
       }
 
       // Encode the quiz result data to pass via URL
