@@ -70,7 +70,7 @@ export function calculateQuizResult(answers: Record<string, string | string[]>):
     : undefined
 
   // Generate description
-  let description = `You're mostly ${primary.charAt(0).toUpperCase() + primary.slice(1)}`
+  let description = `Mostly ${primary.charAt(0).toUpperCase() + primary.slice(1)}`
   if (secondary) {
     description += ` with ${secondary.charAt(0).toUpperCase() + secondary.slice(1)} influences`
   }
